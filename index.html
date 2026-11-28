@@ -68,4 +68,207 @@ diffuseColor.rgb=rainbowHsv(vec3(hue,0.92,0.42));`)},a.customProgramCacheKey=()=
 
 YOU WILL BE DISCONNECTED IF YOU LEAVE THE MAP.`:s.data.m_Text);let i=!1;for(let{mesh:s,original:o}of this.backgrounds)s.material=t?this.red:o,s.userData.staticBatch&&(i=!0);i&&this.unity.rebuildBatches()}};import*as w from"three";var Se=28,gt=31,Qe=class{constructor(e,t,i){this.scene=e,this.canvas=t,this.notify=i,this.active=!1,this.recording=!1,this.grabbedBy=-1,this.fov=60,this.dragging=!1,this.baseRotation=new w.Quaternion,this.desktopYaw=0,this.desktopPitch=0,this.gripOffset=new w.Vector3,this.gripRotation=new w.Quaternion,this.handPosition=new w.Vector3,this.handRotation=new w.Quaternion,this.offsetRotation=new w.Quaternion,this.forward=new w.Vector3,this.screenCanvas=document.createElement("canvas"),this.screenCanvas.width=320,this.screenCanvas.height=180,this.screenContext=this.screenCanvas.getContext("2d"),this.screenTexture=new w.CanvasTexture(this.screenCanvas),this.screenMaterial=new w.MeshBasicMaterial({map:this.screenTexture,toneMapped:!1}),this.rig=new w.Group,this.rig.name="LIV camera prop";let s=new w.Mesh(new w.BoxGeometry(.25,.16,.19),new w.MeshStandardMaterial({color:2106667,roughness:.34,metalness:.52}));this.rig.add(s);let o=new w.Mesh(new w.BoxGeometry(.12,.035,.09),new w.MeshStandardMaterial({color:3488578,roughness:.45,metalness:.3}));o.position.set(0,.095,.025),this.rig.add(o),this.lensAssembly=new w.Group,this.lensAssembly.position.z=-.15,this.rig.add(this.lensAssembly);let r=new w.Mesh(new w.CylinderGeometry(.064,.078,.12,24),new w.MeshStandardMaterial({color:1382687,roughness:.28,metalness:.65}));r.rotation.x=Math.PI/2,r.position.z=.02,this.lensAssembly.add(r);let a=new w.Mesh(new w.CircleGeometry(.052,24),new w.MeshBasicMaterial({color:5810632,transparent:!0,opacity:.86,toneMapped:!1}));a.position.z=-.043,this.lensAssembly.add(a),this.screenFrame=new w.Mesh(new w.BoxGeometry(.17,.105,.012),new w.MeshStandardMaterial({color:527118,roughness:.4,metalness:.25})),this.screenFrame.position.set(0,.005,.103),this.rig.add(this.screenFrame),this.display=new w.Mesh(new w.PlaneGeometry(.15,.084),this.screenMaterial),this.display.position.set(0,.005,.11),this.rig.add(this.display),this.recordButton=new w.Mesh(new w.CylinderGeometry(.018,.02,.016,16),new w.MeshStandardMaterial({color:4921111,emissive:9244688,emissiveIntensity:.25,metalness:.25,roughness:.35})),this.recordButton.position.set(.086,.098,.035),this.rig.add(this.recordButton),this.recordButton.userData.isRecordButton=!0,this.flipButton=new w.Mesh(new w.CylinderGeometry(.018,.02,.016,16),new w.MeshStandardMaterial({color:1195348,emissive:1343156,emissiveIntensity:.35,metalness:.25,roughness:.35})),this.flipButton.position.set(-.086,.098,.035),this.rig.add(this.flipButton),this.fovRail=new w.Mesh(new w.BoxGeometry(.17,.014,.028),new w.MeshStandardMaterial({color:1053978,metalness:.35,roughness:.55})),this.fovRail.position.set(0,-.094,.015),this.rig.add(this.fovRail),this.fovTicks=[];for(let n=0;n<4;n++){let c=new w.Mesh(new w.BoxGeometry(.003,.018,.032),new w.MeshBasicMaterial({color:9478568}));c.position.set(-.065+n*(.13/3),-.095,.015),this.rig.add(c),this.fovTicks.push(c)}this.fovSlider=new w.Mesh(new w.CylinderGeometry(.014,.014,.018,16),new w.MeshStandardMaterial({color:14855509,emissive:6570775,emissiveIntensity:.35,metalness:.4,roughness:.3})),this.fovSlider.position.set(0,-.11,.015),this.rig.add(this.fovSlider),this.sliderBy=-1,this.rig.traverse(n=>n.layers.set(Se)),this.scene.add(this.rig),this.camera=new w.PerspectiveCamera(this.fov,16/9,.02,1e3),this.camera.position.set(0,0,-.07),this.lensAssembly.add(this.camera),this.flipped=!1,this.camera.layers.disable(Se),this.triggerWasPressed=[!1,!1],this.screenFrame.visible=!1,this.display.visible=!1,this.recordButton.visible=!1,this.flipButton.visible=!1,this.fovRail.visible=!1,this.fovSlider.visible=!1,this.fovTicks.forEach(n=>n.visible=!1),this.drawScreen(),this.onWheel=n=>{!this.active||this.xrActive||(n.preventDefault(),this.setFov(this.fov+Math.sign(n.deltaY)*2))},this.canvas.addEventListener("wheel",this.onWheel,{passive:!1})}summon(e,t){this.active||(this.active=!0,this.xrActive=!1,this.grabbedBy=-1,t.getWorldDirection(this.forward),this.rig.position.copy(e).addScaledVector(this.forward,.64).add(new w.Vector3(0,-.08,0)),this.rig.quaternion.copy(t.getWorldQuaternion(new w.Quaternion)),this.baseRotation.copy(this.rig.quaternion),this.desktopYaw=0,this.desktopPitch=0,this.rig.visible=!0,this.rig.updateMatrixWorld(!0),this.canvas.style.cursor="grab",this.drawScreen())}dismiss(){this.active=!1,this.xrActive=!1,this.grabbedBy=-1,this.dragging=!1,this.rig.visible=!1,this.canvas.style.cursor="",this.recording&&this.stopRecording(),this.previewRenderer?.dispose(),this.previewRenderer=null,this.feedCanvas=null}pointerDown(e){return!this.active||this.xrActive||e.button!==0?!1:(this.dragging=!0,this.canvas.setPointerCapture?.(e.pointerId),this.canvas.style.cursor="grabbing",e.preventDefault(),!0)}pointerMove(e){return!this.active||this.xrActive||!this.dragging?!1:(this.desktopYaw-=e.movementX*.005,this.desktopPitch=w.MathUtils.clamp(this.desktopPitch-e.movementY*.005,-1.1,1.1),this.rig.quaternion.copy(this.baseRotation).multiply(new w.Quaternion().setFromEuler(new w.Euler(this.desktopPitch,this.desktopYaw,0,"YXZ"))),!0)}pointerUp(){this.dragging=!1,this.active&&!this.xrActive&&(this.canvas.style.cursor="grab")}setFov(e){this.fov=w.MathUtils.clamp(e,25,100),this.camera.fov=this.fov,this.camera.updateProjectionMatrix(),this.fovSlider&&(this.fovSlider.position.x=-.065+(this.fov-25)/75*.13),this.drawScreen()}flipDirection(){this.flipped=!this.flipped,this.lensAssembly.rotation.y=this.flipped?Math.PI:0,this.lensAssembly.updateMatrixWorld(!0),this.drawScreen()}drawScreen(){let e=this.screenContext;e&&(this.feedCanvas&&this.xrActive?(e.drawImage(this.feedCanvas,0,0,320,180),e.fillStyle="#031016bb",e.fillRect(0,0,320,30),e.fillRect(0,145,320,35)):(e.fillStyle="#061218",e.fillRect(0,0,320,180)),e.strokeStyle="#23434c",e.lineWidth=3,e.strokeRect(2,2,316,176),e.fillStyle=this.recording?"#ff574d":"#78e0c2",e.beginPath(),e.arc(20,17,6,0,Math.PI*2),e.fill(),e.fillStyle="#e6f1ee",e.font="bold 15px monospace",e.fillText(this.recording?"REC":"LIV",34,22),e.fillStyle="#e6f1ee",e.font="bold 15px monospace",e.fillText("FOV "+Math.round(this.fov)+"\xB0",212,22),e.fillStyle="#c8e1df",e.font="bold 14px monospace",e.fillText(this.xrActive?"GRIP MOVE \xB7 BOTTOM SLIDER FOV":"CAM READY",12,168),e.fillStyle="#b6d4dc",e.font="bold 15px monospace",e.fillText(this.flipped?"REAR VIEW":"FRONT VIEW",12,48),this.screenTexture.needsUpdate=!0,this.recordButton?.material&&(this.recordButton.material.color.set(this.recording?11734806:4921111),this.recordButton.material.emissive.set(this.recording?16721972:9244688),this.recordButton.material.emissiveIntensity=this.recording?1.1:.25))}updateXR(e,t,i,s,o,r,a,n,c){if(!this.active)return;let d=!this.xrActive;if(this.xrActive=!0,d&&this.drawScreen(),this.grabbedBy<0)for(let m=0;m<2;m++){if(!s[m]?.gamepad?.buttons[1]?.pressed)continue;let f=i[m];if(f.getWorldPosition(this.handPosition),!(this.handPosition.distanceTo(this.rig.position)>.72)){f.getWorldQuaternion(this.handRotation),this.grabbedBy=m,this.offsetRotation.copy(this.handRotation).invert(),this.gripOffset.copy(this.rig.position).sub(this.handPosition).applyQuaternion(this.offsetRotation),this.gripRotation.copy(this.offsetRotation).multiply(this.rig.quaternion);break}}if(this.grabbedBy>=0)if(!s[this.grabbedBy]?.gamepad?.buttons[1]?.pressed)this.grabbedBy=-1;else{let u=i[this.grabbedBy];u.getWorldPosition(this.handPosition),u.getWorldQuaternion(this.handRotation),this.rig.position.copy(this.handPosition).add(this.gripOffset.clone().applyQuaternion(this.handRotation)),this.rig.quaternion.copy(this.handRotation).multiply(this.gripRotation)}this.screenFrame.visible=!0,this.display.visible=!0,this.recordButton.visible=!0,this.flipButton.visible=!0,this.fovRail.visible=!0,this.fovSlider.visible=!0,this.fovTicks.forEach(m=>m.visible=!0),this.rig.updateMatrixWorld(!0);let l=this.recordButton.getWorldPosition(new w.Vector3),p=this.flipButton.getWorldPosition(new w.Vector3);for(let m=0;m<2;m++){let u=!!s[m]?.gamepad?.buttons[0]?.pressed;if(!u&&this.sliderBy===m&&(this.sliderBy=-1),u){i[m].getWorldPosition(this.handPosition);let E=this.rig.worldToLocal(this.handPosition.clone()),b=Math.abs(E.x)<.085&&Math.abs(E.y+.105)<.07&&Math.abs(E.z-.015)<.07;if(!this.triggerWasPressed[m]&&b&&(this.sliderBy=m),this.sliderBy===m){let M=w.MathUtils.clamp(E.x,-.065,.065);this.setFov(25+(M+.065)/.13*75)}if(!this.triggerWasPressed[m]&&!b){let M=this.handPosition.distanceTo(l),T=this.handPosition.distanceTo(p);Math.min(M,T)<.13&&(T<M?this.flipDirection():this.toggleRecording(n,c).catch(v=>this.notify(v.message)),s[m]?.gamepad?.hapticActuators?.[0]?.pulse?.(.25,70))}}this.triggerWasPressed[m]=u}if(t.layers.enable(Se),a){a.layers.mask=t.layers.mask;for(let m of a.cameras||[])m.layers.mask=t.layers.mask}this.camera.layers.mask=t.layers.mask,this.camera.layers.enable(0),this.camera.layers.enable(r??30),this.camera.layers.enable(gt),this.camera.layers.disable(Se),this.rig.updateMatrixWorld(!0)}updateDesktop(e,t){if(!this.active)return;let i=this.xrActive;this.xrActive=!1,i&&this.drawScreen(),this.screenFrame.visible=!1,this.display.visible=!1,this.recordButton.visible=!1,this.flipButton.visible=!1,this.fovRail.visible=!1,this.fovSlider.visible=!1,this.fovTicks.forEach(s=>s.visible=!1),e.layers.enable(Se),this.camera.layers.mask=e.layers.mask,this.camera.layers.enable(0),this.camera.layers.enable(t??30),this.camera.layers.enable(gt),this.camera.layers.disable(Se),this.rig.updateMatrixWorld(!0),this.camera.updateMatrixWorld(!0)}ensurePreviewRenderer(){this.previewRenderer||(this.feedCanvas=document.createElement("canvas"),this.feedCanvas.width=512,this.feedCanvas.height=288,this.previewRenderer=new w.WebGLRenderer({canvas:this.feedCanvas,antialias:!1,powerPreference:"low-power"}),this.previewRenderer.setPixelRatio(1),this.previewRenderer.setSize(512,288,!1),this.previewRenderer.outputColorSpace=w.SRGBColorSpace,this.previewRenderer.toneMapping=w.NoToneMapping)}connectMic(e,t,i){if(!e||!t?.getAudioTracks?.().some(o=>o.readyState==="live"))return null;let s=e.context.createMediaStreamSource(t);return s.connect(i),s}async startRecording(e,t){if(!(this.recording||this.starting)){this.starting=!0;try{this.ensurePreviewRenderer(),this.previewRenderer.setSize(1920,1080,!1);let i=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1.42E01E","video/mp4"],s=window.MediaRecorder&&i.find(o=>MediaRecorder.isTypeSupported(o));if(s){let o=this.feedCanvas.captureStream(30),r=e?.context?.createMediaStreamDestination(),a=null;r&&(e.getInput().connect(r),a=this.connectMic(e,t,r),o.addTrack(r.stream.getAudioTracks()[0]));let n=new MediaRecorder(o,{mimeType:s,videoBitsPerSecond:12e6,audioBitsPerSecond:192e3}),c=[];n.ondataavailable=d=>{d.data?.size&&c.push(d.data)},n.onerror=d=>this.notify("Recording error: "+(d.error?.message||"could not record MP4")),n.onstop=()=>{if(o.getTracks().forEach(d=>d.stop()),r?.stream.getTracks().forEach(d=>d.stop()),r)try{e.getInput().disconnect(r)}catch{}try{a?.disconnect()}catch{}this.previewRenderer&&this.active&&this.previewRenderer.setSize(512,288,!1),c.length&&this.saveVideo(new Blob(c,{type:"video/mp4"}))},n.start(1e3),this.recorder=n,this.stream=o,this.backend="mediarecorder"}else{if(!("VideoEncoder"in window)||!("VideoFrame"in window))throw new Error("This browser cannot encode MP4 video. Try a browser with H.264 WebCodecs support.");let{Muxer:o,ArrayBufferTarget:r}=await import("https://esm.sh/mp4-muxer@5.2.2");if(!this.active)throw new Error("Camera was closed before recording started.");let a=e?.context?.createMediaStreamDestination(),n=null;if(a&&window.AudioEncoder&&window.MediaStreamTrackProcessor){let u={codec:"mp4a.40.2",sampleRate:48e3,numberOfChannels:2,bitrate:192e3};try{(await AudioEncoder.isConfigSupported(u)).supported&&(n=u)}catch{}}a&&n?(e.getInput().connect(a),this.audioDestination=a,this.audioListener=e,this.micSource=this.connectMic(e,t,a)):a&&(a.stream.getTracks().forEach(u=>u.stop()),a=null,t&&this.notify("AAC audio encoding is unavailable; this MP4 may not include voice."));let c=new r,d={target:c,video:{codec:"avc",width:1920,height:1080,frameRate:30},fastStart:"in-memory",firstTimestampBehavior:"offset"};n&&(d.audio={codec:"aac",sampleRate:n.sampleRate,numberOfChannels:n.numberOfChannels});let l=new o(d),p=["avc1.640028","avc1.4d4028","avc1.420028"],m=null;for(let u of p){let f={codec:u,width:1920,height:1080,bitrate:12e6,framerate:30,avc:{format:"avc"}};try{if((await VideoEncoder.isConfigSupported(f)).supported){m=f;break}}catch{}}if(!m){if(a){try{e.getInput().disconnect(a)}catch{}a.stream.getTracks().forEach(u=>u.stop())}throw this.audioDestination=null,new Error("H.264 MP4 encoding is unavailable on this device.")}this.muxer=l,this.mp4Target=c,this.frameCount=0,this.recordStartTime=performance.now(),this.stopping=!1,this.audioDestination=a,this.audioListener=e,this.encoder=new VideoEncoder({output:(u,f)=>l.addVideoChunk(u,f),error:u=>{this.codecError=u,this.notify("MP4 encoder: "+u.message)}}),this.encoder.configure(m),n&&(this.audioEncoder=new AudioEncoder({output:(u,f)=>l.addAudioChunk(u,f),error:u=>this.notify("MP4 audio: "+u.message)}),this.audioEncoder.configure(n)),this.backend="webcodecs"}if(this.recording=!0,this.starting=!1,this.onRecordingChange?.(!0),this.drawScreen(),this.backend==="webcodecs"&&this.audioEncoder&&this.audioDestination){let o=new MediaStreamTrackProcessor({track:this.audioDestination.stream.getAudioTracks()[0]});this.audioReader=o.readable.getReader(),this.audioPump=(async()=>{for(;!this.stopping;){let r=await this.audioReader.read();if(r.done)break;this.audioEncoder.encodeQueueSize<24&&this.audioEncoder.encode(r.value),r.value.close()}})().catch(r=>{this.stopping||this.notify("Audio capture: "+r.message)})}}catch(i){if(this.starting=!1,this.recording=!1,this.previewRenderer?.setSize(512,288,!1),this.audioDestination){try{e?.getInput().disconnect(this.audioDestination)}catch{}this.audioDestination.stream.getTracks().forEach(s=>s.stop()),this.audioDestination=null}try{this.micSource?.disconnect()}catch{}throw this.micSource=null,this.audioListener=null,this.audioEncoder?.close(),this.audioEncoder=null,i}}}async toggleRecording(e,t){return this.recording?this.stopRecording():this.startRecording(e,t)}saveVideo(e){let t=URL.createObjectURL(e),i=document.createElement("a");i.href=t,i.download="gorilla-tag-"+new Date().toISOString().replace(/[:.]/g,"-")+".mp4",i.click(),setTimeout(()=>URL.revokeObjectURL(t),6e4),this.notify("MP4 video saved")}renderPreview(e,t){if(!this.active||!this.xrActive&&!this.recording)return;this.ensurePreviewRenderer();let i=this.recording?33:80;if(!(t-(this.lastPreview||0)<i)&&(this.lastPreview=t,this.rig.updateMatrixWorld(!0),this.previewRenderer.render(e,this.camera),this.drawScreen(),this.recording&&this.backend==="webcodecs"&&!this.stopping&&this.encoder?.encodeQueueSize<4))try{let s=Math.max(0,Math.round((t-this.recordStartTime)*1e3)),o=new VideoFrame(this.feedCanvas,{timestamp:s,duration:33333});this.encoder.encode(o,{keyFrame:this.frameCount%60===0}),this.frameCount++,o.close()}catch(s){this.notify("MP4 frame: "+s.message)}}async stopRecording(){if(!(!this.recording||this.stopping)){if(this.stopping=!0,this.backend==="mediarecorder"){this.recorder?.state==="recording"&&this.recorder.stop(),this.recording=!1,this.recorder=null,this.stopping=!1,this.onRecordingChange?.(!1),this.drawScreen();return}try{this.audioReader?.cancel().catch(()=>{}),await this.audioPump?.catch(()=>{}),this.audioEncoder&&(await this.audioEncoder.flush(),this.audioEncoder.close()),await this.encoder.flush(),this.encoder.close(),this.muxer.finalize(),this.saveVideo(new Blob([this.mp4Target.buffer],{type:"video/mp4"}))}catch(e){this.notify("Could not finish MP4: "+e.message)}finally{if(this.audioDestination){try{this.audioListener?.getInput().disconnect(this.audioDestination)}catch{}try{this.audioDestination.stream.getTracks().forEach(e=>e.stop())}catch{}}try{this.micSource?.disconnect()}catch{}this.micSource=null,this.audioEncoder=null,this.audioReader=null,this.audioPump=null,this.audioDestination=null,this.audioListener=null,this.recording=!1,this.stopping=!1,this.starting=!1,this.onRecordingChange?.(!1),this.drawScreen(),this.encoder=null,this.muxer=null,this.mp4Target=null,this.previewRenderer&&this.active&&this.previewRenderer.setSize(512,288,!1)}}}dispose(){this.dismiss(),this.previewRenderer?.dispose(),this.previewRenderer=null,this.canvas.removeEventListener("wheel",this.onWheel),this.stream?.getTracks().forEach(e=>e.stop()),this.rig.removeFromParent(),this.rig.traverse(e=>{if(e.geometry?.dispose(),e.material)for(let t of Array.isArray(e.material)?e.material:[e.material])t.dispose()}),this.screenTexture.dispose()}};window.addEventListener("error",h=>console.error(h.error?.stack||h.message));var x=h=>document.getElementById(h),me=new S.Scene,lt=/OculusBrowser|Quest/i.test(navigator.userAgent),A=new S.WebGLRenderer({antialias:!0,powerPreference:"high-performance"});A.questOptimized=lt;A.setPixelRatio(Math.min(devicePixelRatio,lt?1:1.5));A.setSize(innerWidth,innerHeight);A.outputColorSpace=S.SRGBColorSpace;A.toneMapping=S.NoToneMapping;A.xr.enabled=!0;A.xr.setReferenceSpaceType("local-floor");lt&&A.xr.setFramebufferScaleFactor(.75);x("world").append(A.domElement);var K=new S.Group;me.add(K);var B=new S.PerspectiveCamera(60,innerWidth/innerHeight,.01,1e3);B.position.y=1.6;K.add(B);var Oe=[new S.Group,new S.Group];Oe[0].position.set(-.3,-.4,-.4);Oe[1].position.set(.3,-.4,-.4);Oe.forEach(h=>B.add(h));var _e=[new S.Group,new S.Group];_e.forEach(h=>K.add(h));var de=[null,null],Ie=!0,Be=null,z,Me,H,F,L,te,ie,at,Xe,bt,I,be=!1,Ae=!1,yt=0,Et=0,Ye=0,pe=new Set,Pe=new S.Euler(0,0,0,"YXZ"),ke=-1,He=null,Je=new S.Vector2,ot=!0,rt=!1,nt=!1,Y=h=>{x("notice").textContent=h,x("notice").hidden=!1,Ye=performance.now()+12e3},Lt=h=>{x("connection").textContent=h},ct=[[0,0,0],[0,0,0]],Nt=[new S.Vector3,new S.Vector3],Dt=[new S.Quaternion,new S.Quaternion],wt=new S.Quaternion,Vt=new S.Vector3,Wt=new S.Euler(0,0,0,"YXZ"),Gt=new S.Vector3(0,1,0),we={h:[],q:[],l:[],r:[],lq:[],rq:[],f:ct};function Ut(h,e,t){x("loading-text").textContent=h+" "+e+"/"+t,x("progress").value=e/Math.max(1,t)}async function Ft(){z=await new Le(me,A,Ut).load();let h=z.nodes.get("347");K.position.copy(h.getWorldPosition(new S.Vector3)),K.quaternion.copy(h.getWorldQuaternion(new S.Quaternion)),K.position.sub(B.position.clone().applyQuaternion(K.quaternion));let e=z.component({fileID:"347"},"Camera");B.layers.mask=e.data.m_CullingMask.m_Bits,B.layers.enable(29),B.layers.enable(0),B.layers.disable(30),Me=await new Ne(z).load(),ie=new Fe(z,B),H=new De(z,Me,K,B,Oe,(i,s)=>{ie.tap(H.hands[i],s).catch(console.error),de[i]?.gamepad?.hapticActuators?.[0]?.pulse(.15,40)}),F=new xe(z),await F.ready,L=new We(z,Lt,i=>{let s=i.players.find(o=>o[0]===L.id)?.[1]||0;if(i.tag||L.mode==="casual")H.maxJumpSpeed=6.5,H.jumpMultiplier=1.1;else{let o=i.players.length,r=i.infected.length;H.maxJumpSpeed=s?(8.5-6.5)/(o-1)*(o-r)+6.5:6.5,H.jumpMultiplier=s?(1.3-1.1)/(o-1)*(o-r)+1.1:(1.3-1.1)/(o-1)*(r-1)*.9+1.1}},i=>{i.id===L.id&&(H.velocity.set(0,0,0),H.freezeUntil=performance.now()+1e3,Y("Tagged"))}),L.onCorrection=i=>{K.position.add(new S.Vector3().fromArray(i).sub(H.head())),H.reset()},te=new Ue(z,Me,H,L,ie,Y,F),at=new ze(z,L,Y),await at.load(),bt=new je(z,L),Xe=new qe(z,A),await Xe.load(),Me.refresh(),me.updateMatrixWorld(!0),me.matrixWorldAutoUpdate=!1,I=new Qe(me,A.domElement,Y),I.onRecordingChange=i=>{x("record-video").classList.toggle("is-recording",i),x("record-video").textContent=i?"Stop MP4":"Record MP4"},be=!0,x("loading").hidden=!0,x("controls").hidden=!1,window.game={scene:me,renderer:A,unity:z,physics:Me,player:H,network:L,interactions:te,avatar:F,get ready(){return be}},console.info("Original scene ready:",z.nodes.size,"objects;",Me.colliders.size,"colliders"),te.cosmetics.loadAccount().catch(i=>Y(i.message)),await L.connect();let t=!1;try{t=!!navigator.xr&&await navigator.xr.isSessionSupported("immersive-vr")}catch(i){console.warn("WebXR:",i)}x("vr").textContent=t?"Enter VR":"VR Unavailable",x("vr").disabled=!t}x("play").addEventListener("click",async()=>{if(be){if(await ie.start(),Ae=!0,matchMedia("(pointer:fine)").matches)try{await A.domElement.requestPointerLock()}catch{Y("Mouse capture unavailable: drag the scene to look.")}x("play").textContent="Playing"}});function ht(){I?.active?(I.dismiss(),x("liv-camera").classList.remove("is-active"),x("liv-camera").textContent="LIV cam",x("record-video").disabled=!0,x("record-video").classList.remove("is-recording"),x("record-video").textContent="Record MP4"):I&&H&&(document.exitPointerLock?.(),I.summon(H.head(),B),x("liv-camera").classList.add("is-active"),x("liv-camera").textContent="Exit cam",x("record-video").disabled=!1)}x("liv-camera").addEventListener("click",ht);x("record-video").addEventListener("click",async()=>{try{if(await ie?.start(),!I?.active)return;await I.toggleRecording(ie?.listener,L?.stream)}catch(h){Y(h.message)}});x("vr").addEventListener("click",async()=>{try{if(A.xr.isPresenting){await A.xr.getSession().end();return}await ie.start();let h=await navigator.xr.requestSession("immersive-vr",{optionalFeatures:["local-floor","bounded-floor","hand-tracking"]});try{let e=await L.voice(!0);x("voice").textContent=e?"Mic On":"Mic Off"}catch(e){Y("Microphone: "+e.message)}I?.active&&(I.dismiss(),x("liv-camera").classList.remove("is-active"),x("liv-camera").textContent="LIV cam",x("record-video").disabled=!0,x("record-video").classList.remove("is-recording"),x("record-video").textContent="Record MP4"),Be=H.head(),Ie=!0,await A.xr.setSession(h),A.xr.setFoveation(1),H.grips=_e,Ae=!0,x("vr").textContent="Exit VR",h.addEventListener("end",()=>{let e=H.head();B.position.set(0,1.6,0),K.position.add(e.sub(H.head())),H.grips=Oe,H.reset(),de.fill(null),Be=null,Ie=!0,rt=!1,nt=!1,F.root.visible=!0,x("vr").textContent="Enter VR"})}catch(h){Y("Could not enter VR: "+h.message)}});x("voice").addEventListener("click",async()=>{if(L)try{await ie.start();let h=await L.voice();x("voice").textContent=h?"Mic On":"Mic Off"}catch(h){Y("Microphone: "+h.message)}});function zt(h,e){if(!A.xr.isPresenting){if(ke!==-1&&be){let t=Oe[ke];t.position.x+=h*.003,t.position.y-=e*.003,t.position.x=S.MathUtils.clamp(t.position.x,-1.2,1.2),t.position.y=S.MathUtils.clamp(t.position.y,-1.2,.5);return}Pe.setFromQuaternion(B.quaternion,"YXZ"),Pe.y-=h*.002,Pe.x=S.MathUtils.clamp(Pe.x-e*.002,-1.4,1.4),B.quaternion.setFromEuler(Pe)}}A.domElement.addEventListener("pointermove",h=>{I?.pointerMove(h)||(document.pointerLockElement||h.buttons)&&zt(h.movementX,h.movementY)});A.domElement.addEventListener("pointerdown",h=>{if(be&&!I?.pointerDown(h)){if(h.pointerType==="touch"){He={x:h.clientX,y:h.clientY,left:h.clientX<innerWidth*.4};return}document.pointerLockElement&&(ke=h.button===0?0:h.button===2?1:-1)}});window.addEventListener("pointerup",()=>{I?.pointerUp(),ke=-1,He=null,Je.set(0,0)});A.domElement.addEventListener("pointermove",h=>{h.pointerType!=="touch"||!He||He.left&&Je.set(S.MathUtils.clamp((h.clientX-He.x)/70,-1,1),S.MathUtils.clamp((h.clientY-He.y)/70,-1,1))});A.domElement.addEventListener("contextmenu",h=>h.preventDefault());document.addEventListener("pointerlockchange",()=>{x("crosshair").hidden=!document.pointerLockElement});window.addEventListener("keydown",h=>{h.target instanceof HTMLInputElement||(pe.add(h.code),h.code==="KeyX"&&!h.repeat&&ht(),["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(h.code)&&h.preventDefault())});window.addEventListener("keyup",h=>pe.delete(h.code));window.addEventListener("blur",()=>{pe.clear(),ke=-1});window.addEventListener("resize",()=>{B.aspect=innerWidth/innerHeight,B.updateProjectionMatrix(),I?.resize(innerWidth,innerHeight),A.setSize(innerWidth,innerHeight)});window.addEventListener("pagehide",()=>{L?.dispose(),Xe?.dispose(),I?.dispose(),A.setAnimationLoop(null)});A.domElement.addEventListener("webglcontextlost",h=>{h.preventDefault(),Ae=!1,Y("Graphics context lost. Reload the page to restore the scene.")});function qt(h,e){let t=Math.min(.033,Math.max(.001,(h-yt)/1e3));if(yt=h,Ye&&h>Ye&&(x("notice").hidden=!0,Ye=0),be){F.keepLocalArmsVisible(B,!0,A.xr.isPresenting);let i=!0,s=!0;if(A.xr.isPresenting){let l=A.xr.getSession(),p=A.xr.getReferenceSpace(),m=e&&p?e.getViewerPose(p):null;m&&(K.updateMatrixWorld(!0),A.xr.updateCamera(B)),H.grips=_e;let u=e&&p?ft(e,p,l.inputSources,_e,de):[!1,!1],f=de.some(T=>T?.handedness==="left"&&T.gamepad?.buttons[4]?.pressed);f&&!rt&&ht(),rt=f;let E=de.some(T=>T?.handedness==="right"&&T.gamepad?.buttons[4]?.pressed);E&&!nt&&I?.active&&(I.recording?(I.stopRecording(),Y("Finishing MP4\u2026")):I.toggleRecording(ie?.listener,L?.stream).then(()=>{I.recording&&Y("MP4 recording")}).catch(T=>Y(T.message))),nt=E,s=!!m&&l.visibilityState==="visible",i=s&&u.every(Boolean),i&&Ie?(Be&&(K.position.add(Be.sub(H.head())),Be=null),H.reset(),Ie=!1):i||(Ie=!0);for(let T=0;T<2;T++){let v=de[T]?.gamepad;ct[T]=pt(v)}let b=de[1]?.gamepad?.axes,M=b?.[2]??b?.[0]??0;if(!I?.active&&i&&Math.abs(M)>.75&&te.turnType!=="NONE"){let T=.5+te.turnValue/10*1.5;te.turnType==="SMOOTH"?H.turn(Math.sign(M)*360*T*t):(h-Et>500||ot)&&(H.turn(Math.sign(M)*60*T),Et=h,ot=!1)}else ot=!0}let o=Vt.set(0,0,0);if(Ae&&!A.xr.isPresenting){o.set((pe.has("KeyD")?1:0)-(pe.has("KeyA")?1:0)+Je.x,0,(pe.has("KeyS")?1:0)-(pe.has("KeyW")?1:0)+Je.y),o.lengthSq()>1&&o.normalize();let l=Wt.setFromQuaternion(B.getWorldQuaternion(wt),"YXZ");o.applyAxisAngle(Gt,l.y).multiplyScalar(t*3),pe.has("Space")&&H.velocity.y>-.1&&H.velocity.y<.1&&(H.velocity.y=4)}if(Ae&&i)h>=(H.freezeUntil||0)&&H.update(t,o),te.update(h);else if(i){H.root.updateMatrixWorld(!0);for(let l=0;l<2;l++){let p=H.hand(l);H.lastHands[l].copy(p),H.hands[l].copy(p)}}let r=H.head(),a=B.getWorldQuaternion(wt),n=Nt,c=Dt;for(let l=0;l<2;l++)n[l].copy(H.lastHands[l]),H.grips[l].getWorldQuaternion(c[l]);let d=z.nodes.get("347");if(d.position.copy(d.parent.worldToLocal(r.clone())),d.quaternion.copy(d.parent.getWorldQuaternion(new S.Quaternion).invert().multiply(a)),d.updateWorldMatrix(!1,!0),F.keepLocalArmsVisible(B,s,A.xr.isPresenting||!!I?.active),s&&F.update(r,a,n,c,ct,L.myMaterial||0),F.syncPointerHitboxes(),!L.myMaterial)for(let l of F.skins)(Array.isArray(l.material)?l.material[0]:l.material).color.setRGB(...te.rgb);if(F.rainbowBadge&&F.applyRainbow(h),i&&(r.toArray(we.h),a.toArray(we.q),n[0].toArray(we.l),n[1].toArray(we.r),c[0].toArray(we.lq),c[1].toArray(we.rq)),L.update(h,we,i),L.stream){let l=de.some(m=>m?.gamepad?.buttons.slice(3).some(u=>u.pressed)),p=x("voice").textContent==="Mic On"&&(te.pttType==="ALL CHAT"||(te.pttType==="PUSH TO TALK"?l:!l));L.stream.getAudioTracks().forEach(m=>m.enabled=p);for(let{audio:m}of L.peers.values())m.muted=te.voiceOn!=="TRUE"}at.update(h,Ae&&i?n:[]),bt.update(),z.updateFollowers(),Xe.update(h,r,F,B),ie.update()}if(be){I?.active?A.xr.isPresenting?I.updateXR(H.head(),B,_e,de,t,F.localViewLayer,A.xr.getCamera(B),ie?.listener,L?.stream):I.updateDesktop(B,F.localViewLayer):B.layers.disable(28),F.setFirstPersonPass(!I?.active),I?.renderPreview(me,h);try{A.render(me,I?.active&&!A.xr.isPresenting?I.camera:B)}finally{F.setFirstPersonPass(!1)}}}A.setAnimationLoop(qt);Ft().catch(h=>{console.error(h),x("loading-text").textContent="Could not load original scene: "+h.message,x("progress").hidden=!0});
 
-</script></body></html>
+</script><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+
+const BADGES = [
+  { name: 'CITY PIN', file: 'axiom-creator.glb', plane: 'xz', forward: 0.04, up: 0.045 },
+  { name: 'CANYON PIN', file: 'illustrator.glb', plane: 'xz', forward: 0.02 },
+  { name: 'CRYSTALS PIN', file: 'finger-painter.glb', rotation: [-1.134464, Math.PI, 0], forward: 0.02 }
+];
+const badgeNames = new Set(BADGES.map(badge => badge.name));
+
+async function bootBadgeModels() {
+  for (let i = 0; i < 1200 && !window.game?.ready; i++) await new Promise(resolve => setTimeout(resolve, 100));
+  const game = window.game;
+  if (!game?.ready) return;
+  const loader = new GLTFLoader();
+  const assetBase = window.__GT_STANDALONE_ASSET_BASE__;
+  const loaded = await Promise.all(BADGES.map(badge => loader.loadAsync(assetBase + 'badges/' + badge.file)));
+  const templates = new Map(BADGES.map((badge, i) => [badge.name, loaded[i].scene]));
+
+  function installAvatar(avatar) {
+    if (!avatar || avatar.__standaloneBadgesInstalled) return;
+    avatar.__standaloneBadgesInstalled = true;
+    const holders = new Map();
+    const root = avatar.root;
+    const refs = avatar.data.cosmetics || [];
+    root.updateMatrixWorld(true);
+    const rootInverse = root.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const rootScale = root.getWorldScale(new THREE.Vector3());
+    const anchors = new Map();
+    for (const ref of refs) {
+      const node = avatar.remote ? avatar.objects.get(String(ref.fileID)) : avatar.unity.nodes.get(String(ref.fileID));
+      if (node) anchors.set(node.name, node);
+    }
+
+    for (const spec of BADGES) {
+      const anchor = anchors.get(spec.name);
+      const template = templates.get(spec.name);
+      if (!anchor || !template) continue;
+      const holder = new THREE.Group();
+      const sourceBounds = new THREE.Box3().setFromObject(anchor);
+      const position = sourceBounds.isEmpty() ? anchor.getWorldPosition(new THREE.Vector3()) : sourceBounds.getCenter(new THREE.Vector3());
+      holder.position.copy(root.worldToLocal(position));
+      holder.quaternion.copy(rootInverse.clone().multiply(anchor.getWorldQuaternion(new THREE.Quaternion())));
+      const worldScale = anchor.getWorldScale(new THREE.Vector3());
+      holder.scale.copy(worldScale.clone().divide(rootScale));
+      if (spec.up) holder.position.add(new THREE.Vector3(0, spec.up, 0).applyQuaternion(rootInverse).divide(rootScale));
+      if (spec.forward) holder.position.z -= spec.forward / (rootScale.z || 1);
+
+      const visual = clone(template);
+      visual.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(visual);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      const maxSize = Math.max(size.x, size.y, size.z) || 1;
+      const maxAnchorScale = Math.max(Math.abs(worldScale.x), Math.abs(worldScale.y), Math.abs(worldScale.z), 0.0001);
+      visual.position.sub(center);
+      visual.scale.setScalar(0.085 / (maxSize * maxAnchorScale));
+      visual.traverse(object => {
+        object.layers.set(0);
+        if (object.isMesh) {
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          for (const material of materials) if (material) material.side = THREE.DoubleSide;
+        }
+      });
+      const oriented = new THREE.Group();
+      if (spec.rotation) oriented.rotation.set(...spec.rotation);
+      else if (spec.plane === 'xz') oriented.rotation.set(-Math.PI / 2, Math.PI, 0);
+      oriented.add(visual);
+      holder.add(oriented);
+      holder.visible = false;
+      root.add(holder);
+      holders.set(spec.name, holder);
+    }
+
+    const originalSetCosmetics = avatar.setCosmetics.bind(avatar);
+    avatar.setCosmetics = names => {
+      const requested = Array.isArray(names) ? names : [];
+      originalSetCosmetics(requested.filter(name => !badgeNames.has(name)));
+      for (const [name, holder] of holders) holder.visible = requested.includes(name);
+      avatar.__standaloneBadgeNames = requested;
+    };
+    avatar.setCosmetics(avatar.__standaloneBadgeNames || avatar.cosmeticNames || []);
+  }
+
+  const cosmetics = game.interactions?.cosmetics;
+  if (cosmetics) {
+    cosmetics.replacementModels = new Map();
+    const baseShowModel = cosmetics.showModel.bind(cosmetics);
+    cosmetics.showModel = (ref, names) => {
+      const selected = new Set(names || []);
+      const modelId = typeof ref === 'string' ? ref : String(ref?.fileID ?? 0);
+      const models = cosmetics.models.get(modelId);
+      if (!models) return baseShowModel(ref, names);
+      baseShowModel(ref, (names || []).filter(name => !badgeNames.has(name)));
+      for (const [name, node] of models) {
+        const template = templates.get(name);
+        if (!template) continue;
+        cosmetics.renderers(node, false);
+        const key = modelId + ':' + name;
+        let replacement = cosmetics.replacementModels.get(key);
+        if (!replacement) {
+          const holder = new THREE.Group();
+          const sourceBounds = new THREE.Box3().setFromObject(node);
+          const centerWorld = sourceBounds.isEmpty() ? node.getWorldPosition(new THREE.Vector3()) : sourceBounds.getCenter(new THREE.Vector3());
+          const parent = node.parent;
+          if (parent) {
+            holder.position.copy(parent.worldToLocal(centerWorld));
+            holder.quaternion.copy(parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(node.getWorldQuaternion(new THREE.Quaternion())));
+          } else {
+            holder.position.copy(centerWorld);
+            holder.quaternion.copy(node.getWorldQuaternion(new THREE.Quaternion()));
+          }
+          holder.scale.copy(node.scale);
+          const visual = clone(template);
+          visual.updateMatrixWorld(true);
+          const bounds = new THREE.Box3().setFromObject(visual);
+          const modelCenter = bounds.getCenter(new THREE.Vector3());
+          const size = bounds.getSize(new THREE.Vector3());
+          const maxSize = Math.max(size.x, size.y, size.z) || 1;
+          const worldScale = node.getWorldScale(new THREE.Vector3());
+          const anchorScale = Math.max(Math.abs(worldScale.x), Math.abs(worldScale.y), Math.abs(worldScale.z), 0.0001);
+          visual.position.sub(modelCenter);
+          visual.scale.setScalar(0.085 / (maxSize * anchorScale));
+          visual.traverse(object => {
+            object.layers.set(0);
+            if (object.isMesh) {
+              const materials = Array.isArray(object.material) ? object.material : [object.material];
+              for (const material of materials) if (material) material.side = THREE.DoubleSide;
+            }
+          });
+          const oriented = new THREE.Group();
+          const spec = BADGES.find(badge => badge.name === name);
+          if (spec.rotation) oriented.rotation.set(...spec.rotation);
+          else if (spec.plane === 'xz') oriented.rotation.set(-Math.PI / 2, Math.PI, 0);
+          const parentScale = parent?.getWorldScale(new THREE.Vector3()) || new THREE.Vector3(1, 1, 1);
+          if (spec.up) holder.position.add(new THREE.Vector3(0, spec.up, 0).applyQuaternion(parent?.getWorldQuaternion(new THREE.Quaternion()).invert() || new THREE.Quaternion()).divide(parentScale));
+          if (spec.forward) holder.position.z -= spec.forward / (parentScale.z || 1);
+          oriented.add(visual);
+          holder.add(oriented);
+          parent?.add(holder);
+          replacement = { holder, node };
+          cosmetics.replacementModels.set(key, replacement);
+        }
+        replacement.holder.visible = selected.has(name);
+      }
+    };
+    cosmetics.updateWardrobes();
+    cosmetics.updateAvatar();
+  }
+
+  installAvatar(game.avatar);
+  const network = game.network;
+  if (network) {
+    const originalAdd = network.add.bind(network);
+    network.add = data => {
+      originalAdd(data);
+      const player = network.players.get(data.id);
+      if (player) {
+        installAvatar(player.avatar);
+        player.avatar.ready.then(() => player.avatar.setCosmetics([...(player.rainbowBadge ? ['RAINBOW BADGE'] : []), ...(player.badge ? [player.badge] : [])])).catch(console.error);
+      }
+    };
+    const originalReceive = network.receive.bind(network);
+    network.receive = message => {
+      originalReceive(message);
+      if (message.type === 'identity' && message.badge !== undefined) {
+        const player = network.players.get(message.id);
+        if (player) {
+          player.badge = badgeNames.has(message.badge) ? message.badge : null;
+          player.avatar.setCosmetics([...(player.rainbowBadge ? ['RAINBOW BADGE'] : []), ...(player.badge ? [player.badge] : [])]);
+        }
+      }
+    };
+    const originalUpdate = cosmetics?.updateAvatar?.bind(cosmetics);
+    if (cosmetics && originalUpdate) cosmetics.updateAvatar = () => {
+      originalUpdate();
+      const names = ['hat', 'face', 'badge'].map(slot => (cosmetics.inside && cosmetics.tryOn[slot] ? cosmetics.tryOn[slot] : cosmetics.worn[slot])?.displayName).filter(Boolean);
+      const badge = BADGES.find(spec => names.includes(spec.name))?.name || null;
+      if (network.badge !== badge) { network.badge = badge; network.send({type: 'badge', badge}); }
+    };
+    const socket = network.socket;
+    if (socket?.handleMessage && socket.isHost) {
+      const originalHandleMessage = socket.handleMessage.bind(socket);
+      socket.handleMessage = (id, message) => {
+        if (message?.type === 'badge') {
+          const player = socket.members.get(id);
+          const room = socket.playerRoom.get(id);
+          if (!player || !room) return;
+          player.badge = badgeNames.has(message.badge) ? message.badge : null;
+          socket.broadcast(room, {type: 'identity', id, badge: player.badge}, id);
+          return;
+        }
+        return originalHandleMessage(id, message);
+      };
+    }
+  }
+}
+
+bootBadgeModels().catch(error => console.error('Standalone badge models:', error));
+
+</script>
+</body></html>
